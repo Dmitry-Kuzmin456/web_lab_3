@@ -100,6 +100,13 @@
       <classifier>jakarta</classifier>
     </dependency>
 
+    <!-- https://mvnrepository.com/artifact/io.minio/minio -->
+    <dependency>
+      <groupId>io.minio</groupId>
+      <artifactId>minio</artifactId>
+      <version>8.6.0</version>
+    </dependency>
+
   </dependencies>
 
 
