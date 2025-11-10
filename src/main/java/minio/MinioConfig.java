@@ -1,4 +1,4 @@
-package config;
+package minio;
 
 import io.minio.MinioClient;
 import jakarta.annotation.PostConstruct;
