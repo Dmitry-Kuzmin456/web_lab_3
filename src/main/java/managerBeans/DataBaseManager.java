@@ -81,7 +81,7 @@ public class DataBaseManager {
             throw new RuntimeException("Failed distributed transaction: " + e.getMessage(), e);
         }
 
-        System.out.println("=== [JTA TRANSACTION] Completed successfully ===");
+        System.out.println("[JTA TRANSACTION] Completed successfully ===");
         return newPoint;
     }
 

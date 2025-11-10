@@ -35,7 +35,7 @@ public class MinioXAResource implements XAResource {
         try {
             this.tempObjectName = objectName + "_temp_" + System.currentTimeMillis();
             minioService.putObjectTemp(bucketName, tempObjectName, svgContent);
-            System.out.println("=== [MINIO XA] Phase 1 PREPARED: Temporary object created: " + tempObjectName);
+            System.out.println("[MINIO XA] Phase 1 PREPARED: Temporary object created: " + tempObjectName);
             return XA_OK;
         } catch (Exception e) {
             throw new XAException("Failed to prepare MinIO transaction: " + e.getMessage());
@@ -47,7 +47,7 @@ public class MinioXAResource implements XAResource {
         try {
             if (tempObjectName != null) {
                 minioService.commitObject(bucketName, tempObjectName, objectName);
-                System.out.println("=== [MINIO XA] Phase 2 COMMITTED: Object saved: " + objectName);
+                System.out.println("[MINIO XA] Phase 2 COMMITTED: Object saved: " + objectName);
             }
         } catch (Exception e) {
             throw new XAException("Failed to commit MinIO transaction: " + e.getMessage());
@@ -59,7 +59,7 @@ public class MinioXAResource implements XAResource {
         try {
             if (tempObjectName != null) {
                 minioService.rollbackObject(bucketName, tempObjectName);
-                System.out.println("=== [MINIO XA] ROLLED BACK: Temp object removed: " + tempObjectName);
+                System.out.println("[MINIO XA] ROLLED BACK: Temp object removed: " + tempObjectName);
             }
         } catch (Exception e) {
             throw new XAException("Failed to rollback MinIO transaction: " + e.getMessage());

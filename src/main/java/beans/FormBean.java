@@ -59,24 +59,27 @@ public class FormBean implements Serializable {
         }
 
         Validator.ValidationResult result = validator.validateForm(x, y, r);
-        if (result.isValid()) {
-            Point newPoint = database.checkAndSavePoint(x, y, r);
-
-            if (newPoint != null) {
-                pointsContainer.addPoint(newPoint);
-
-                setLastX(newPoint.getX());
-                setLastY(newPoint.getY());
-                setLastR(newPoint.getR());
-                setLastHit(newPoint.isStatus());
-                setStatus("Success");
-            } else {
-                setStatus("Error: Point not saved to database");
-            }
-        } else {
+        if (!result.isValid()) {
             setStatus(result.getErrorMessage());
+            return;
+        }
+
+        try {
+            Point newPoint = database.checkAndSavePoint(x, y, r);
+            pointsContainer.addPoint(newPoint);
+
+            setLastX(newPoint.getX());
+            setLastY(newPoint.getY());
+            setLastR(newPoint.getR());
+            setLastHit(newPoint.isStatus());
+            setStatus("Success");
+        } catch (Exception e) {
+            // Перехватываем любые ошибки транзакции и отображаем пользователю
+            e.printStackTrace(); // для логирования на сервере
+            setStatus("Ошибка при сохранении точки: " + e.getMessage());
         }
     }
+
 
     private boolean isValuesValid() {
         return x != null && y != null && r != null && r > 0;

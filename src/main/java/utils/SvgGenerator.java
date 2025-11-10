@@ -33,7 +33,7 @@ public class SvgGenerator {
                         "<!-- Shapes -->" +
                         "<rect x=\"%d\" y=\"%d\" width=\"%d\" height=\"%d\" fill=\"rgba(0,123,255,0.3)\" stroke=\"#007bff\"/>" +
                         "<polygon points=\"%d,%d %d,%d %d,%d\" fill=\"rgba(40,167,69,0.3)\" stroke=\"#28a745\"/>" +
-                        "<path d=\"M %d %d A %d %d 0 0 1 %d %d L %d %d Z\" fill=\"rgba(220,53,69,0.3)\" stroke=\"#dc3545\"/>" +
+                        "<path d=\"M %d %d L %d %d A %d %d 0 0 1 %d %d Z\" fill=\"rgba(220,53,69,0.3)\" stroke=\"#dc3545\"/>" +
 
                         "<!-- Point -->" +
                         "<circle cx=\"%d\" cy=\"%d\" r=\"5\" fill=\"%s\" stroke=\"#000\"/>" +
@@ -50,7 +50,7 @@ public class SvgGenerator {
                 centerX, centerX, height,
                 centerX, centerY - rectSize, rectSize, rectSize,
                 centerX, centerY, centerX - triangleBase, centerY, centerX, centerY + triangleHeight,
-                centerX, centerY, circleRadius, circleRadius, centerX + circleRadius, centerY, centerX, centerY,
+                centerX, centerY, centerX + circleRadius, centerY, circleRadius, circleRadius, centerX, centerY + circleRadius,
                 pointX, pointY, point.isStatus() ? "#28a745" : "#dc3545",
                 point.getX(), point.getY(), r, point.isStatus() ? "Yes" : "No"
         );

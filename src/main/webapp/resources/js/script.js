@@ -18,9 +18,17 @@ document.addEventListener('DOMContentLoaded', function () {
 
 window.drawGraph = function () {
     if (!ctx) return;
+
     const rRadio = document.querySelector('input[name="main-form:r-radio"]:checked');
     if (!rRadio) return;
+
     const R = parseFloat(rRadio.value);
+
+    const statusElement = document.getElementById('main-form:status');
+    if (statusElement) {
+        statusElement.value = "";
+    }
+    hideNotification();
 
     ctx.clearRect(0, 0, X_CANVAS, Y_CANVAS);
     const scale = (X_CANVAS / 2) * 0.8;
@@ -35,6 +43,7 @@ window.drawGraph = function () {
     ctx.closePath();
     ctx.fill();
 
+    // треугольник
     ctx.beginPath();
     ctx.moveTo(X_CANVAS / 2, Y_CANVAS / 2);
     ctx.lineTo(X_CANVAS / 2 - r_scaled, Y_CANVAS / 2);
@@ -42,6 +51,7 @@ window.drawGraph = function () {
     ctx.closePath();
     ctx.fill();
 
+    // четверть круга
     ctx.beginPath();
     ctx.moveTo(X_CANVAS / 2, Y_CANVAS / 2);
     ctx.arc(X_CANVAS / 2, Y_CANVAS / 2, r_scaled / 2, 0, Math.PI / 2);
@@ -77,6 +87,8 @@ window.drawGraph = function () {
     drawNewPoint();
 };
 
+
+
 window.drawPoint = function (x, y, r, hit) {
     if (!p_ctx) return;
 
@@ -95,14 +107,12 @@ window.drawNewPoint = function () {
     p_ctx.clearRect(0, 0, X_CANVAS, Y_CANVAS);
 
     const statusElement = document.getElementById('main-form:status');
-    if (!statusElement) {
-        console.log('Status element not found');
-        return;
-    }
+    if (!statusElement) return;
 
     const status = statusElement.value;
-    if (status !== 'Success' && status !== "") {
-        showNotification(status || 'An error occurred');
+
+    if (status && status !== 'Success') {
+        showNotification(status);
         return;
     }
 
@@ -111,13 +121,11 @@ window.drawNewPoint = function () {
     const r = parseFloat(document.getElementById('main-form:lastR').value);
     const hit = document.getElementById('main-form:lastHit').value === 'true';
 
-    if (isNaN(x) || isNaN(y) || isNaN(r)) {
-        console.error('Invalid last point values');
-        return;
-    }
+    if (isNaN(x) || isNaN(y) || isNaN(r)) return;
 
     drawPoint(x, y, r, hit);
 };
+
 
 window.showNotification = function (message) {
     const container = document.getElementById('notification-container');
