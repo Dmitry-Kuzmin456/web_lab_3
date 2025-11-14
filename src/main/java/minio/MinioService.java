@@ -10,53 +10,32 @@ import java.io.ByteArrayInputStream;
 public class MinioService {
 
     @Inject
-    MinioClient minioClient;
+    io.minio.MinioClient minioClient;
 
-    public void putObjectTemp(String bucketName, String objectName, byte[] content) throws Exception {
-        ensureBucketExists(bucketName);
-
-        minioClient.putObject(
-                PutObjectArgs.builder()
+    public byte[] getObject(String bucketName, String objectName) throws Exception {
+        try (var response = minioClient.getObject(
+                GetObjectArgs.builder()
                         .bucket(bucketName)
                         .object(objectName)
-                        .stream(new ByteArrayInputStream(content), content.length, -1)
-                        .contentType("image/svg+xml")
-                        .build()
-        );
+                        .build())) {
+            return response.readAllBytes();
+        }
     }
 
-    public void commitObject(String bucketName, String tempObjectName, String finalObjectName) throws Exception {
-        // Копируем объект с помощью copyObject
-        minioClient.copyObject(
-                CopyObjectArgs.builder()
-                        .bucket(bucketName)
-                        .object(finalObjectName)
-                        .source(
-                                CopySource.builder()
-                                        .bucket(bucketName)
-                                        .object(tempObjectName)
-                                        .build()
-                        )
-                        .build()
-        );
-
-        removeObject(bucketName, tempObjectName);
+    public boolean objectExists(String bucketName, String objectName) throws Exception {
+        try {
+            minioClient.statObject(
+                    StatObjectArgs.builder()
+                            .bucket(bucketName)
+                            .object(objectName)
+                            .build());
+            return true;
+        } catch (Exception e) {
+            return false;
+        }
     }
 
-    public void rollbackObject(String bucketName, String tempObjectName) throws Exception {
-        removeObject(bucketName, tempObjectName);
-    }
-
-    private void removeObject(String bucketName, String objectName) throws Exception {
-        minioClient.removeObject(
-                RemoveObjectArgs.builder()
-                        .bucket(bucketName)
-                        .object(objectName)
-                        .build()
-        );
-    }
-
-    private void ensureBucketExists(String bucketName) throws Exception {
+    public void ensureBucketExists(String bucketName) throws Exception {
         if (!minioClient.bucketExists(BucketExistsArgs.builder().bucket(bucketName).build())) {
             minioClient.makeBucket(MakeBucketArgs.builder().bucket(bucketName).build());
         }

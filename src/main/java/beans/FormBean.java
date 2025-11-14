@@ -74,8 +74,7 @@ public class FormBean implements Serializable {
             setLastHit(newPoint.isStatus());
             setStatus("Success");
         } catch (Exception e) {
-            // Перехватываем любые ошибки транзакции и отображаем пользователю
-            e.printStackTrace(); // для логирования на сервере
+            e.printStackTrace();
             setStatus("Ошибка при сохранении точки: " + e.getMessage());
         }
     }

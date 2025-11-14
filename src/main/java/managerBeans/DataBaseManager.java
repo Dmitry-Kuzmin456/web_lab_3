@@ -9,11 +9,10 @@ import jakarta.persistence.EntityManager;
 import jakarta.persistence.PersistenceContext;
 import jakarta.persistence.TypedQuery;
 import jakarta.transaction.TransactionSynchronizationRegistry;
-import minio.MinioService;
+import minio.MinioXAResource;
 import models.Point;
-import utils.SvgGenerator;
 
-import java.nio.charset.StandardCharsets;
+import jakarta.transaction.TransactionManager;
 import java.util.List;
 
 @Stateless
@@ -26,10 +25,13 @@ public class DataBaseManager {
     private AreaChecker areaChecker;
 
     @Inject
-    private MinioService minioService;
+    private io.minio.MinioClient minioClient;
 
     @Resource
     private TransactionSynchronizationRegistry tsr;
+
+    @Resource(lookup = "java:jboss/TransactionManager")
+    private TransactionManager transactionManager;
 
     @TransactionAttribute(TransactionAttributeType.REQUIRED)
     public Point checkAndSavePoint(double x, double y, double r) {
@@ -40,48 +42,24 @@ public class DataBaseManager {
         boolean status = areaChecker.isInTheSpot(x, y, r);
         Point newPoint = new Point(x, y, r, status);
 
-        System.out.println("Starting transaction");
+        System.out.println("Starting distributed XA transaction");
 
         try {
             entityManager.persist(newPoint);
             entityManager.flush();
             System.out.println("[POSTGRESQL] Point saved with ID: " + newPoint.getId());
 
-            String svgContent = SvgGenerator.generateSvg(newPoint, r);
-            String objectName = "point_" + newPoint.getId() + ".svg";
+            MinioXAResource minioXAResource = new MinioXAResource(minioClient, newPoint, r);
 
-            tsr.registerInterposedSynchronization(new jakarta.transaction.Synchronization() {
-                @Override
-                public void beforeCompletion() {
-                    try {
-                        minioService.putObjectTemp("points-graphs", objectName + "_temp", svgContent.getBytes(StandardCharsets.UTF_8));
-                        System.out.println("[MINIO] Temp object created for transaction");
-                    } catch (Exception e) {
-                        throw new RuntimeException("Failed to prepare MinIO object: " + e.getMessage(), e);
-                    }
-                }
+            transactionManager.getTransaction().enlistResource(minioXAResource);
 
-                @Override
-                public void afterCompletion(int status) {
-                    try {
-                        if (status == jakarta.transaction.Status.STATUS_COMMITTED) {
-                            minioService.commitObject("points-graphs", objectName + "_temp", objectName);
-                            System.out.println("[MINIO] Object committed: " + objectName);
-                        } else {
-                            minioService.rollbackObject("points-graphs", objectName + "_temp");
-                            System.out.println("[MINIO] Temp object rolled back: " + objectName + "_temp");
-                        }
-                    } catch (Exception e) {
-                        e.printStackTrace();
-                    }
-                }
-            });
+            System.out.println("[JTA XA TRANSACTION] MinioXAResource enlisted successfully");
 
         } catch (Exception e) {
-            throw new RuntimeException("Failed distributed transaction: " + e.getMessage(), e);
+            throw new RuntimeException("Failed distributed XA transaction: " + e.getMessage(), e);
         }
 
-        System.out.println("[JTA TRANSACTION] Completed successfully ===");
+        System.out.println("[JTA XA TRANSACTION] Completed successfully ===");
         return newPoint;
     }
 
